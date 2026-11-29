@@ -1,72 +1,58 @@
-# NCMS Frontend (Vue 3 + Vite)
+# NCMS Frontend (React 19 + Tailwind CSS v4 + Vite)
 
-<<<<<<< HEAD
-A modern, responsive Single Page Application (SPA) for **Nine Cafe Management System (V2)** built with **Vue 3**, **Vite**, and **Pinia**.
+A modern, responsive Single Page Application (SPA) for **Nine Cafe Management System (V2)** built with **React 19**, **React Router v7**, **Tailwind CSS v4**, and **Vite**.
+
+> See [DOCUMENTATION.md](./DOCUMENTATION.md) for full architecture, Tailwind styling, state management, RBAC, `.devcontainer`, and Vue-to-React migration documentation.
 
 ---
 
-## 🚀 Quick Start
-=======
-Vue port of the old HTML/JS frontend. Half done: login, layout, permission-based routing,
-Dashboard (read-only), Users and Modules (full CRUD). The other pages are placeholders.
->>>>>>> e663cbd55451cd5496bc7426d0d23baed4036f33
+## Quick Start
 
 ```bash
 cd Frontend
 npm install
-<<<<<<< HEAD
 npm run dev        # Starts dev server on http://localhost:5173
 ```
 
-The dev server forwards `/api` to the .NET API (default `http://localhost:5256`, customize via `VITE_API_PROXY` in `.env`). In GitHub Codespaces or remote containers, port 5173 is forwarded while keeping the API running on 5256.
+The Vite dev server proxies `/api` requests to the .NET API (default `http://localhost:5256`; override via `VITE_API_PROXY` in `.env`).
 
 ---
 
-## 📁 Architecture Overview
+## Architecture Overview
 
-- **State & Auth (`src/stores/auth.js`):** Pinia store managing JWT sessions, token storage (`localStorage`), user profiles, and permission verification (`can(perm)`).
-- **Routing & RBAC (`src/router/index.js`, `src/nav.js`):** Client-side navigation guards verifying permissions for each view, redirecting unauthorized users to `/forbidden` and unauthenticated users to `/login`.
-- **API Client (`src/api/`):** Fetch client with automatic Bearer token injection, uniform error handling, and 401 token invalidation.
-- **Reusable CRUD Pattern (`src/components/CrudPage.vue`, `BaseModal.vue`):** Declarative component powering standard management views (Prices, Debts, Expenses, Suppliers).
+- **Styling (`src/style.css`, `vite.config.js`):** Tailwind CSS v4 (`@tailwindcss/vite`) with `@theme` brand color tokens, `@layer components` primitives, and utility classes across all layouts and views.
+- **State & Auth (`src/context/AuthContext.jsx`, `src/context/CartContext.jsx`):** React Context providers managing JWT sessions (`localStorage`), user profiles, RBAC `can(perm)` checks, and POS cart state.
+- **Routing & RBAC (`src/router/index.jsx`, `src/nav.js`):** Lazy-loaded React Router routes wrapped in `RequireAuth`, `PublicOnly`, and `RequirePermission` guards.
+- **API Client (`src/api/`):** Fetch client with automatic Bearer token injection, uniform error parsing, and `ncms:unauthorized` 401 session cleanup.
+- **Reusable CRUD Engine (`src/components/CrudPage.jsx`, `src/components/BaseModal.jsx`):** Declarative table + modal form engine powering Debts, Prices, Expenses, and Suppliers.
 
 ---
 
-## 🧭 Implemented Views & Routes
+## Implemented Views & Routes
 
-| Route | View Component | Permission | Status |
+| Route | Component | Permission | Description |
 | :--- | :--- | :--- | :--- |
-| `/login` | `LoginView.vue` | *Public* | ✅ Fully Implemented |
-| `/dashboard` | `DashboardView.vue` | `dashboard.read` | ✅ Fully Implemented |
-| `/debts` | `DebtsView.vue` | `debt.read` | ✅ Fully Implemented |
-| `/prices` | `PricesView.vue` | `price.read` | ✅ Fully Implemented |
-| `/expenses` | `ExpensesView.vue` | `expense.read` | ✅ Fully Implemented |
-| `/suppliers` | `SuppliersView.vue` | `supplier.read` | ✅ Fully Implemented |
-| `/reports` | `ReportsView.vue` | `report.read` | ✅ Fully Implemented |
-| `/users` | `UsersView.vue` | `user.read` | ✅ Fully Implemented |
-| `/roles` | `RolesView.vue` | `role.read` | ✅ Fully Implemented |
-| `/permissions` | `PermissionsView.vue` | `permission.read` | ✅ Fully Implemented |
-| `/modules` | `ModulesView.vue` | `module.read` | ✅ Fully Implemented |
-| `/audit-logs` | `AuditLogsView.vue` | `audit.read` | ✅ Fully Implemented |
-| `/forbidden` | `ForbiddenView.vue` | *Authenticated* | ✅ Fully Implemented |
+| `/login` | `LoginView.jsx` | *Public* | JWT authentication screen |
+| `/dashboard` | `DashboardView.jsx` | `dashboard.read` | Daily KPIs, quick sales, and cash withdrawals |
+| `/pos` | `PosView.jsx` | `bill.create` | POS ordering screen, cart, checkout & receipt print (mock API) |
+| `/debts` | `DebtsView.jsx` | `debt.read` | Customer credit tabs and one-click settlement |
+| `/prices` | `PricesView.jsx` | `price.read` | KHR pricing tiers with USD conversion |
+| `/expenses` | `ExpensesView.jsx` | `expense.read` | Operational expense tracking |
+| `/suppliers` | `SuppliersView.jsx` | `supplier.read` | Vendor & supplier directory |
+| `/reports` | `ReportsView.jsx` | `report.read` | Monthly revenue, expenses, profit & daily chart |
+| `/users` | `UsersView.jsx` | `user.read` | Staff account management & role assignment |
+| `/roles` | `RolesView.jsx` | `role.read` | Role management & module-grouped permission picker |
+| `/permissions` | `PermissionsView.jsx` | `permission.read` | Granular permission dictionary |
+| `/modules` | `ModulesView.jsx` | `module.read` | Permission module categories |
+| `/audit-logs` | `AuditLogsView.jsx` | `audit.read` | Filterable audit log viewer with JSON snapshots |
+| `/forbidden` | `ForbiddenView.jsx` | *Authenticated* | 403 Access Denied view |
 
 ---
 
-## 🛠️ Build & Scripts
+## Build & Scripts
 
 ```bash
 npm run dev        # Run Vite development server with HMR
-npm run build      # Compile and bundle production assets to dist/
+npm run build      # Compile production bundle to dist/
 npm run preview    # Preview production build locally
 ```
-=======
-npm run dev        # http://localhost:5173
-```
-
-The dev server forwards `/api` to the .NET API (default `http://localhost:5256`, change with
-`VITE_API_PROXY` in `.env`). In Codespaces forward port 5173 and keep the API running on 5256.
-
-## Still to port (from the old files)
-Debts, Prices, Expenses, Suppliers, Reports, Roles, Permissions, Audit logs, dashboard
-sales/withdrawal editing, change-password. Their API calls already exist in `src/api/endpoints.js`.
-Add a view in `src/views/`, then map it in `built` inside `src/router/index.js`.
->>>>>>> e663cbd55451cd5496bc7426d0d23baed4036f33

@@ -1,12 +1,13 @@
 import { defineConfig, loadEnv } from 'vite'
-import vue from '@vitejs/plugin-vue'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 
 // In dev, the browser calls /api on the Vite server and Vite forwards it to the
-// .NET API. That avoids CORS and the "localhost" problem inside Codespaces.
+// .NET API. That avoids CORS and the "localhost" problem inside Codespaces/devcontainers.
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
-    plugins: [vue()],
+    plugins: [react(), tailwindcss()],
     server: {
       host: true,
       port: 5173,

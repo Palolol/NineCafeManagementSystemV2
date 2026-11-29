@@ -8,7 +8,7 @@ until /opt/mssql-tools18/bin/sqlcmd -S db,1433 -U sa -P "Dev_Passw0rd!2026" -Q "
 do
   echo "SQL Server is unavailable - sleeping 2 seconds..."
   sleep 2
->
+done
 
 echo "SQL Server is up and running! Starting application..."
 exec "$@"

@@ -1,5 +1,5 @@
 {
-  "name": "NineCafe API (.NET 10 + SQL Server)",
+  "name": "NineCafe Management System (.NET 10 + React + SQL Server)",
   "dockerComposeFile": "docker-compose.yml",
   "service": "app",
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
@@ -14,15 +14,17 @@
     }
   },
   "customizations": {
-    "vscode": { 
+    "vscode": {
       "extensions": [
-        "ms-dotnettools.csdevkit"
-      ] 
+        "ms-dotnettools.csdevkit",
+        "bradlc.vscode-tailwindcss"
+      ]
     }
   },
-  "forwardPorts": [5256],
+  "forwardPorts": [5256, 5173],
   "portsAttributes": {
-    "5256": { "label": "NineCafe API" }
+    "5256": { "label": "NineCafe API (.NET 10)" },
+    "5173": { "label": "NineCafe Frontend (React + Vite)" }
   },
   "postCreateCommand": "cd Frontend && npm install"
 }

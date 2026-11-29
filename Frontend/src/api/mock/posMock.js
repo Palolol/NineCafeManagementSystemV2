@@ -141,7 +141,7 @@ export const mockPosApi = {
   },
 }
 
-// Convenience API objects shaped for CrudPage.vue
+// Convenience API objects shaped for CrudPage.jsx
 export const categoriesApi = {
   list: () => mockPosApi.getCategories(),
   create: (body) => mockPosApi.createCategory(body),
