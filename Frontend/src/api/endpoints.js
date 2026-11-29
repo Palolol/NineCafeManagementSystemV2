@@ -19,7 +19,10 @@ export const dashboardApi = {
   updateSale: (id, quantity) => api.put(`dashboard/sales/${id}`, { quantity }),
   deleteSale: (id) => api.delete(`dashboard/sales/${id}`),
   addWithdrawal: (dto) => api.post('dashboard/withdrawals', dto),
+<<<<<<< HEAD
   updateWithdrawal: (id, dto) => api.put(`dashboard/withdrawals/${id}`, dto),
+=======
+>>>>>>> e663cbd55451cd5496bc7426d0d23baed4036f33
   deleteWithdrawal: (id) => api.delete(`dashboard/withdrawals/${id}`),
 }
 

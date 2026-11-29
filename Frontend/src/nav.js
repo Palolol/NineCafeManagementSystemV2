@@ -11,5 +11,8 @@ export const navItems = [
   { label: 'Permissions', to: '/permissions', perm: 'permission.read', icon: '🔑', legacy: 'permissions.html' },
   { label: 'Modules',     to: '/modules',     perm: 'module.read',     icon: '🧩' },
   { label: 'Audit logs',  to: '/audit-logs',  perm: 'audit.read',      icon: '📜', legacy: 'audit-logs.html' },
+<<<<<<< HEAD
   { label: 'POS', to: '/pos', perm: 'bill.create', icon: '🛒' },
+=======
+>>>>>>> e663cbd55451cd5496bc7426d0d23baed4036f33
 ]

@@ -1,14 +1,20 @@
 # NCMS Frontend (Vue 3 + Vite)
 
+<<<<<<< HEAD
 A modern, responsive Single Page Application (SPA) for **Nine Cafe Management System (V2)** built with **Vue 3**, **Vite**, and **Pinia**.
 
 ---
 
 ## 🚀 Quick Start
+=======
+Vue port of the old HTML/JS frontend. Half done: login, layout, permission-based routing,
+Dashboard (read-only), Users and Modules (full CRUD). The other pages are placeholders.
+>>>>>>> e663cbd55451cd5496bc7426d0d23baed4036f33
 
 ```bash
 cd Frontend
 npm install
+<<<<<<< HEAD
 npm run dev        # Starts dev server on http://localhost:5173
 ```
 
@@ -52,3 +58,15 @@ npm run dev        # Run Vite development server with HMR
 npm run build      # Compile and bundle production assets to dist/
 npm run preview    # Preview production build locally
 ```
+=======
+npm run dev        # http://localhost:5173
+```
+
+The dev server forwards `/api` to the .NET API (default `http://localhost:5256`, change with
+`VITE_API_PROXY` in `.env`). In Codespaces forward port 5173 and keep the API running on 5256.
+
+## Still to port (from the old files)
+Debts, Prices, Expenses, Suppliers, Reports, Roles, Permissions, Audit logs, dashboard
+sales/withdrawal editing, change-password. Their API calls already exist in `src/api/endpoints.js`.
+Add a view in `src/views/`, then map it in `built` inside `src/router/index.js`.
+>>>>>>> e663cbd55451cd5496bc7426d0d23baed4036f33
