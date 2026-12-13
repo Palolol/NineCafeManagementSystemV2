@@ -14,6 +14,7 @@ export default defineConfig(({ mode }) => {
       allowedHosts: ['.app.github.dev', 'localhost'],
       proxy: {
         '/api': { target: env.VITE_API_PROXY || 'http://localhost:5256', changeOrigin: true },
+        '/expert-api': { target: env.VITE_EXPERT_API_PROXY || 'http://localhost:8000', changeOrigin: true },
       },
     },
   }

@@ -21,10 +21,11 @@
       ]
     }
   },
-  "forwardPorts": [5256, 5173],
+  "forwardPorts": [5256, 5173, 8000],
   "portsAttributes": {
     "5256": { "label": "NineCafe API (.NET 10)" },
-    "5173": { "label": "NineCafe Frontend (React + Vite)" }
+    "5173": { "label": "NineCafe Frontend (React + Vite)" },
+    "8000": { "label": "NineCafe Rule-Based Expert System (.NET 10)" }
   },
-  "postCreateCommand": "cd Frontend && npm install"
+  "postCreateCommand": "cd Frontend && npm install && cd .. && dotnet restore ai_expert_system/NineCafe.ExpertSystem.csproj"
 }

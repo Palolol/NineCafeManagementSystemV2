@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>NineCafe.ExpertSystem</RootNamespace>
+    <StartupObject>NineCafe.ExpertSystem.Program</StartupObject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Pure C# Excel/CSV data ingestion (Zero ML / Zero external AI APIs) -->
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Reuse NineCafeApi DTOs, Models, and AppDbContext without modifying production code -->
+    <ProjectReference Include="../NineCafeApi/NineCafeApi/NineCafeApi.csproj" />
+  </ItemGroup>
+
+</Project>

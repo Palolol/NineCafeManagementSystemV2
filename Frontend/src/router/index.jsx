@@ -15,6 +15,7 @@ const builtViews = {
   '/expenses': lazy(() => import('../views/ExpensesView')),
   '/suppliers': lazy(() => import('../views/SuppliersView')),
   '/reports': lazy(() => import('../views/ReportsView')),
+  '/expert-system': lazy(() => import('../views/ExpertSystemView')),
   '/users': lazy(() => import('../views/UsersView')),
   '/roles': lazy(() => import('../views/RolesView')),
   '/permissions': lazy(() => import('../views/PermissionsView')),
