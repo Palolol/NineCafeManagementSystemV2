@@ -28,6 +28,8 @@ public sealed class TelegramBotService : BackgroundService
     private string? _botFirstName;
     private string? _lastError;
     private bool _commandsRegistered;
+    private bool _webhookCleared;
+    private CancellationTokenSource _pollWakeupCts = new();
 
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
@@ -118,9 +120,11 @@ public sealed class TelegramBotService : BackgroundService
             File.WriteAllText(_configPath, JsonSerializer.Serialize(current, JsonOpts));
 
             _commandsRegistered = false;
+            _webhookCleared = false;
             _botUsername = null;
             _botFirstName = null;
             _lastError = null;
+            CancelCurrentPollWait();
             return GetEffectiveConfig();
         }
     }
@@ -234,26 +238,38 @@ public sealed class TelegramBotService : BackgroundService
             var cfg = GetEffectiveConfig();
             if (string.IsNullOrWhiteSpace(cfg.BotToken) || !cfg.Enabled)
             {
-                await Task.Delay(TimeSpan.FromSeconds(3), stoppingToken);
+                await DelayOrWakeupAsync(TimeSpan.FromSeconds(3), stoppingToken);
                 continue;
             }
+
+            using var linkedCts = CreateLinkedPollToken(stoppingToken);
+            var pollToken = linkedCts.Token;
 
             try
             {
                 if (string.IsNullOrWhiteSpace(_botUsername))
                 {
-                    var (username, firstName) = await FetchBotIdentityAsync(cfg.BotToken, stoppingToken);
+                    var (username, firstName) = await FetchBotIdentityAsync(cfg.BotToken, pollToken);
                     _botUsername = username;
                     _botFirstName = firstName;
                     _logger.LogInformation("Connected to Telegram bot @{BotUsername}", _botUsername);
                 }
+                if (!_webhookCleared)
+                {
+                    await ClearWebhookAsync(cfg.BotToken, pollToken);
+                }
                 if (!_commandsRegistered)
                 {
-                    await RegisterBotCommandsAsync(cfg.BotToken, stoppingToken);
+                    await RegisterBotCommandsAsync(cfg.BotToken, pollToken);
                 }
 
-                await PollUpdatesOnceAsync(cfg, stoppingToken);
+                await PollUpdatesOnceAsync(cfg, pollToken);
                 _lastError = null;
+            }
+            catch (OperationCanceledException) when (!stoppingToken.IsCancellationRequested)
+            {
+                // Config changed; immediately restart loop with updated settings
+                continue;
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -263,7 +279,7 @@ public sealed class TelegramBotService : BackgroundService
             {
                 _lastError = ex.Message;
                 _logger.LogWarning("Telegram polling warning: {Message}", ex.Message);
-                await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
+                await DelayOrWakeupAsync(TimeSpan.FromSeconds(5), stoppingToken);
             }
         }
     }
@@ -289,6 +305,17 @@ public sealed class TelegramBotService : BackgroundService
         return (null, null);
     }
 
+    private async Task ClearWebhookAsync(string token, CancellationToken ct)
+    {
+        var client = _httpClientFactory.CreateClient();
+        client.Timeout = TimeSpan.FromSeconds(15);
+        using var resp = await client.PostAsJsonAsync(
+            $"https://api.telegram.org/bot{token}/deleteWebhook",
+            new { drop_pending_updates = false },
+            ct);
+        _webhookCleared = resp.IsSuccessStatusCode;
+    }
+
     private async Task RegisterBotCommandsAsync(string token, CancellationToken ct)
     {
         var client = _httpClientFactory.CreateClient();
@@ -308,8 +335,15 @@ public sealed class TelegramBotService : BackgroundService
         client.Timeout = TimeSpan.FromSeconds(35);
 
         string url = $"https://api.telegram.org/bot{cfg.BotToken}/getUpdates?offset={_lastUpdateOffset}&timeout=25";
-        using var doc = await client.GetFromJsonAsync<JsonDocument>(url, ct);
-        if (doc is null || !doc.RootElement.TryGetProperty("result", out var updates))
+        using var resp = await client.GetAsync(url, ct);
+        string raw = await resp.Content.ReadAsStringAsync(ct);
+        if (!resp.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException($"Telegram getUpdates failed ({(int)resp.StatusCode}): {raw}");
+        }
+
+        using var doc = JsonDocument.Parse(raw);
+        if (!doc.RootElement.TryGetProperty("result", out var updates))
             return;
 
         foreach (var update in updates.EnumerateArray())
@@ -325,6 +359,8 @@ public sealed class TelegramBotService : BackgroundService
             string text = textProp.GetString()?.Trim() ?? string.Empty;
             if (string.IsNullOrWhiteSpace(text)) continue;
 
+            _logger.LogInformation("[Telegram] Incoming from {Sender} ({ChatId}): {Text}", sender, chatId, text);
+
             if (cfg.AllowedChatIds.Count > 0 && !cfg.AllowedChatIds.Contains(chatId))
             {
                 string denied = $"Unauthorized chat ({chatId}). Add this ID to AllowedChatIds in the UI to enable commands.";
@@ -336,6 +372,38 @@ public sealed class TelegramBotService : BackgroundService
             string reply = await HandleCommandAsync(chatId, text);
             RecordActivity(chatId, sender, text, reply);
             await SendMessageAsync(chatId.ToString(CultureInfo.InvariantCulture), reply, ct);
+        }
+    }
+
+    private void CancelCurrentPollWait()
+    {
+        try
+        {
+            _pollWakeupCts.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            /* ignore */
+        }
+    }
+
+    private CancellationTokenSource CreateLinkedPollToken(CancellationToken stoppingToken)
+    {
+        var old = Interlocked.Exchange(ref _pollWakeupCts, new CancellationTokenSource());
+        old.Dispose();
+        return CancellationTokenSource.CreateLinkedTokenSource(stoppingToken, _pollWakeupCts.Token);
+    }
+
+    private async Task DelayOrWakeupAsync(TimeSpan delay, CancellationToken stoppingToken)
+    {
+        using var linked = CreateLinkedPollToken(stoppingToken);
+        try
+        {
+            await Task.Delay(delay, linked.Token);
+        }
+        catch (OperationCanceledException) when (!stoppingToken.IsCancellationRequested)
+        {
+            /* woken up by config update */
         }
     }
 

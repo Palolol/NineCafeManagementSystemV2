@@ -72,13 +72,21 @@ export default function TelegramBotPanel({
     loadStatus()
   }, [loadStatus])
 
+  useEffect(() => {
+    if (!status?.configured || !status?.enabled) return
+    const id = setInterval(() => {
+      loadStatus()
+    }, 4000)
+    return () => clearInterval(id)
+  }, [status?.configured, status?.enabled, loadStatus])
+
   async function handleTestToken() {
     setBusy('test')
     setError('')
     setNotice('')
     try {
       const res = await expertApi.testTelegramToken(botToken.trim())
-      setNotice(res.message)
+      setNotice(`${res.message} Click "Save & Connect Bot" to activate auto-reply polling.`)
     } catch (e) {
       setError(e.message)
     } finally {
