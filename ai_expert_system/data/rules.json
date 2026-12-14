@@ -1,0 +1,217 @@
+[
+  {
+    "id": "R01",
+    "name": "Dry/Cool Peak Season Detection",
+    "category": "Demand",
+    "description": "Cambodia Nov\u2013Feb cool/dry season typically boosts cafe foot traffic.",
+    "logicalOperator": "All",
+    "premises": [
+      {
+        "factKey": "Season.IsDryPeak",
+        "operator": "Equals",
+        "expectedValue": "true"
+      },
+      {
+        "factKey": "Daily.CupsSold",
+        "operator": "GreaterOrEqual",
+        "expectedValue": "55"
+      }
+    ],
+    "conclusionKey": "Demand.Level",
+    "conclusionValue": "High",
+    "ruleCf": 0.85,
+    "recommendation": "Prepare extra ice, milk, and cup sleeves ahead of peak rush hours.",
+    "enabled": true
+  },
+  {
+    "id": "R02",
+    "name": "Weekend Volume Surge",
+    "category": "Demand",
+    "description": "Independent evidence confirming High demand when cups sold \u003E= 70.",
+    "logicalOperator": "All",
+    "premises": [
+      {
+        "factKey": "Daily.CupsSold",
+        "operator": "GreaterOrEqual",
+        "expectedValue": "70"
+      }
+    ],
+    "conclusionKey": "Demand.Level",
+    "conclusionValue": "High",
+    "ruleCf": 0.75,
+    "recommendation": "Assign 2 baristas on shift to keep espresso queue under 5 minutes.",
+    "enabled": true
+  },
+  {
+    "id": "R03",
+    "name": "High Coffee Bean Burn Rate",
+    "category": "Inventory",
+    "description": "High demand \u002B strong espresso/cup volume increases daily bean consumption.",
+    "logicalOperator": "All",
+    "premises": [
+      {
+        "factKey": "Demand.Level",
+        "operator": "Equals",
+        "expectedValue": "High"
+      },
+      {
+        "factKey": "Daily.CupsSold",
+        "operator": "GreaterOrEqual",
+        "expectedValue": "50"
+      }
+    ],
+    "conclusionKey": "Inventory.BeanBurnRate",
+    "conclusionValue": "High",
+    "ruleCf": 0.9,
+    "recommendation": "Monitor Phnom Penh Roasters bean hopper levels at shift close.",
+    "enabled": true
+  },
+  {
+    "id": "R04",
+    "name": "Urgent Coffee Bean Restock Needed",
+    "category": "Inventory",
+    "description": "Chained rule: High bean burn rate combined with \u003C= 3 days of stock triggers urgent reorder.",
+    "logicalOperator": "All",
+    "premises": [
+      {
+        "factKey": "Inventory.BeanBurnRate",
+        "operator": "Equals",
+        "expectedValue": "High"
+      },
+      {
+        "factKey": "Inventory.BeanStockDays",
+        "operator": "LessOrEqual",
+        "expectedValue": "3"
+      }
+    ],
+    "conclusionKey": "Action.RestockBeans",
+    "conclusionValue": "Urgent",
+    "ruleCf": 0.95,
+    "recommendation": "Place an immediate bean restock order with supplier (Phnom Penh Roasters).",
+    "enabled": true
+  },
+  {
+    "id": "R05",
+    "name": "High Cash Withdrawal Ratio",
+    "category": "CashControl",
+    "description": "Flags when withdrawals exceed 30% of daily gross drink income.",
+    "logicalOperator": "All",
+    "premises": [
+      {
+        "factKey": "Daily.WithdrawalRatio",
+        "operator": "GreaterThan",
+        "expectedValue": "0.30"
+      }
+    ],
+    "conclusionKey": "Risk.CashOutflow",
+    "conclusionValue": "High",
+    "ruleCf": 0.85,
+    "recommendation": "Require manager sign-off on cash register withdrawals above 30% of daily income.",
+    "enabled": true
+  },
+  {
+    "id": "R06",
+    "name": "Low Net Cash Buffer",
+    "category": "CashControl",
+    "description": "Register net cash below 150,000 KHR ($37.50) risks change-fund shortage.",
+    "logicalOperator": "All",
+    "premises": [
+      {
+        "factKey": "Daily.NetCashRiel",
+        "operator": "LessThan",
+        "expectedValue": "150000"
+      }
+    ],
+    "conclusionKey": "Risk.CashOutflow",
+    "conclusionValue": "High",
+    "ruleCf": 0.7,
+    "recommendation": "Verify register drawer notes and top up 1,000/5,000 KHR small change.",
+    "enabled": true
+  },
+  {
+    "id": "R07",
+    "name": "Unpaid Customer Debt Threshold",
+    "category": "Credit",
+    "description": "Total unpaid customer tabs over 40,000 KHR ($10) with \u003E= 2 open tabs.",
+    "logicalOperator": "All",
+    "premises": [
+      {
+        "factKey": "Debt.UnpaidTotalRiel",
+        "operator": "GreaterThan",
+        "expectedValue": "40000"
+      },
+      {
+        "factKey": "Debt.UnpaidCount",
+        "operator": "GreaterOrEqual",
+        "expectedValue": "2"
+      }
+    ],
+    "conclusionKey": "Risk.CreditDefault",
+    "conclusionValue": "High",
+    "ruleCf": 0.85,
+    "recommendation": "Follow up on oldest unpaid tabs and mark settled debts via /debts.",
+    "enabled": true
+  },
+  {
+    "id": "R08",
+    "name": "Cash \u002B Debt Combined Liquidity Warning",
+    "category": "Finance",
+    "description": "Chained rule: High cash outflow combined with High credit risk signals liquidity squeeze.",
+    "logicalOperator": "All",
+    "premises": [
+      {
+        "factKey": "Risk.CashOutflow",
+        "operator": "Equals",
+        "expectedValue": "High"
+      },
+      {
+        "factKey": "Risk.CreditDefault",
+        "operator": "Equals",
+        "expectedValue": "High"
+      }
+    ],
+    "conclusionKey": "Alert.LiquiditySqueeze",
+    "conclusionValue": "true",
+    "ruleCf": 0.9,
+    "recommendation": "Pause new customer credit tabs until existing unpaid tabs are collected.",
+    "enabled": true
+  },
+  {
+    "id": "R09",
+    "name": "Healthy Monthly Operating Margin",
+    "category": "Finance",
+    "description": "Monthly profit margin \u003E= 50% indicates strong cafe unit economics.",
+    "logicalOperator": "All",
+    "premises": [
+      {
+        "factKey": "Monthly.ProfitMarginPercent",
+        "operator": "GreaterOrEqual",
+        "expectedValue": "50"
+      }
+    ],
+    "conclusionKey": "Status.HealthyMargin",
+    "conclusionValue": "true",
+    "ruleCf": 0.9,
+    "recommendation": "Operating margin is healthy (\u003E= 50%); consider reinvesting in specialty drinks.",
+    "enabled": true
+  },
+  {
+    "id": "R10",
+    "name": "Margin Compression Alert",
+    "category": "Finance",
+    "description": "Profit margin below 35% warrants supplier and expense audit.",
+    "logicalOperator": "All",
+    "premises": [
+      {
+        "factKey": "Monthly.ProfitMarginPercent",
+        "operator": "LessThan",
+        "expectedValue": "35"
+      }
+    ],
+    "conclusionKey": "Alert.MarginCompression",
+    "conclusionValue": "true",
+    "ruleCf": 0.85,
+    "recommendation": "Audit /expenses and compare dairy/bean quotes across /suppliers.",
+    "enabled": true
+  }
+]
