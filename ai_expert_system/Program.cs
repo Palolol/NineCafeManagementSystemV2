@@ -70,6 +70,9 @@ public static partial class Program
         builder.Services.AddCors(opts =>
             opts.AddDefaultPolicy(p => p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
         builder.Services.AddHttpClient();
+        builder.Services.AddSingleton(ruleStore);
+        builder.Services.AddSingleton<TelegramBotService>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<TelegramBotService>());
 
         var app = builder.Build();
         app.UseCors();
@@ -195,6 +198,60 @@ public static partial class Program
                 ruleStore.GetAll(),
                 req.FiringThreshold);
             return Results.Ok(result);
+        });
+
+        // Telegram Bot Status, Configuration, Report Push & Command Simulator
+        app.MapGet("/expert-api/telegram/status", (TelegramBotService telegram) =>
+            Results.Ok(telegram.GetStatus()));
+
+        app.MapPost("/expert-api/telegram/config", (TelegramConfigUpdateRequest req, TelegramBotService telegram) =>
+        {
+            telegram.SaveConfig(req);
+            return Results.Ok(new { message = "Telegram bot configuration saved.", status = telegram.GetStatus() });
+        });
+
+        app.MapPost("/expert-api/telegram/test", async (
+            TelegramTestRequest req,
+            TelegramBotService telegram,
+            CancellationToken ct) =>
+        {
+            var (ok, username, firstName, error) = await telegram.TestConnectionAsync(req.BotToken, ct);
+            if (!ok)
+            {
+                return Results.BadRequest(new { detail = error ?? "Telegram connection failed." });
+            }
+            return Results.Ok(new
+            {
+                ok = true,
+                botUsername = username,
+                botFirstName = firstName,
+                message = $"Verified connection to @{username} ({firstName})."
+            });
+        });
+
+        app.MapPost("/expert-api/telegram/send-report", async (
+            TelegramSendReportRequest req,
+            TelegramBotService telegram,
+            CancellationToken ct) =>
+        {
+            try
+            {
+                string chatId = await telegram.SendInferenceReportAsync(req, ct);
+                return Results.Ok(new { message = $"Sent '{req.Mode}' message to Telegram chat {chatId}." });
+            }
+            catch (Exception ex)
+            {
+                return Results.BadRequest(new { detail = ex.Message });
+            }
+        });
+
+        app.MapPost("/expert-api/telegram/simulate", async (
+            Dictionary<string, string> body,
+            TelegramBotService telegram) =>
+        {
+            string command = body.GetValueOrDefault("command") ?? "/help";
+            string reply = await telegram.HandleCommandAsync(chatId: 0, command);
+            return Results.Ok(new { command, reply });
         });
 
         string urls = Environment.GetEnvironmentVariable("ASPNETCORE_URLS") ?? "http://0.0.0.0:8000";

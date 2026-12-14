@@ -8,6 +8,7 @@ export const navItems = [
   { label: 'Suppliers',   to: '/suppliers',   perm: 'supplier.read',   icon: '🚚', group: 'MANAGEMENT' },
   { label: 'Reports',     to: '/reports',       perm: 'report.read',     icon: '📈', group: 'MANAGEMENT' },
   { label: 'Expert AI',   to: '/expert-system', perm: 'report.read',     icon: '🧠', group: 'MANAGEMENT' },
+  { label: 'Telegram Bot', to: '/telegram-bot', perm: 'report.read',     icon: '✈️', group: 'MANAGEMENT' },
   { label: 'Users',       to: '/users',       perm: 'user.read',       icon: '👤', group: 'ACCESS CONTROL' },
   { label: 'Roles',       to: '/roles',       perm: 'role.read',       icon: '🛡️', group: 'ACCESS CONTROL' },
   { label: 'Permissions', to: '/permissions', perm: 'permission.read', icon: '🔑', group: 'ACCESS CONTROL' },

@@ -64,4 +64,29 @@ export const expertApi = {
         firingThreshold,
       }),
     }),
+  telegramStatus: () => expertRequest('telegram/status'),
+  saveTelegramConfig: (payload) =>
+    expertRequest('telegram/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  testTelegramToken: (botToken) =>
+    expertRequest('telegram/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ botToken: botToken || null }),
+    }),
+  sendTelegramReport: (payload) =>
+    expertRequest('telegram/send-report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  simulateTelegramCommand: (command) =>
+    expertRequest('telegram/simulate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ command }),
+    }),
 }

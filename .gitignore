@@ -22,3 +22,6 @@ Thumbs.db
 
 db-backup/
 *.bak
+
+# Sensitive local Telegram bot token config
+ai_expert_system/data/telegram_config.json

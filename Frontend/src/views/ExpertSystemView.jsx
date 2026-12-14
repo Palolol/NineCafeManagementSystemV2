@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { expertApi } from '../api/expertClient'
 import BaseModal from '../components/BaseModal'
+import TelegramBotPanel from '../components/TelegramBotPanel'
 
 const FACTS_STORAGE_KEY = 'ncms_expert_facts_v1'
 
@@ -94,6 +95,9 @@ export default function ExpertSystemView() {
   const [backwardExpectedVal, setBackwardExpectedVal] = useState('')
   const [backwardResult, setBackwardResult] = useState(null)
 
+  // Telegram status badge indicator
+  const [tgStatus, setTgStatus] = useState(null)
+
   const [busyAction, setBusyAction] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -110,13 +114,15 @@ export default function ExpertSystemView() {
   const loadInitialData = useCallback(async () => {
     setError('')
     try {
-      const [healthRes, rulesRes] = await Promise.all([
+      const [healthRes, rulesRes, tgRes] = await Promise.all([
         expertApi.health(),
         expertApi.listRules(),
+        expertApi.telegramStatus().catch(() => null),
       ])
       setServerOnline(true)
       setEngineInfo(healthRes.engine || 'Rule-Based Expert System')
       setRules(rulesRes.rules || [])
+      if (tgRes) setTgStatus(tgRes)
 
       if (facts.length === 0) {
         const sampleRes = await expertApi.getSampleFacts()
@@ -556,6 +562,13 @@ export default function ExpertSystemView() {
             onClick={() => setActiveTab('inference')}
           >
             3. Forward &amp; Backward Chaining
+          </button>
+          <button
+            type="button"
+            className={`btn ${activeTab === 'telegram' ? '' : 'light'}`}
+            onClick={() => setActiveTab('telegram')}
+          >
+            4. Telegram Bot {tgStatus?.connected ? '●' : ''}
           </button>
         </div>
 
@@ -1178,6 +1191,16 @@ export default function ExpertSystemView() {
             )}
           </div>
         </div>
+      )}
+
+      {/* TAB 4: Telegram Bot Connection & Commands */}
+      {activeTab === 'telegram' && (
+        <TelegramBotPanel
+          facts={facts}
+          firingThreshold={firingThreshold}
+          knownGoals={knownGoals}
+          onStatusChange={setTgStatus}
+        />
       )}
 
       {/* Rule Builder Modal */}

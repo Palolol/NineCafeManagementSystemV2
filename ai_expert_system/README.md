@@ -35,3 +35,16 @@ dotnet run --project ai_expert_system -- forward
 dotnet run --project ai_expert_system -- backward --goal Action.RestockBeans
 dotnet run --project ai_expert_system -- serve --urls http://0.0.0.0:8000
 ```
+
+## Telegram Bot Setup & Commands
+
+1. Create a bot with `@BotFather` on Telegram and copy your Bot Token.
+2. Either set `TELEGRAM_BOT_TOKEN="your-token"` before running `./dev.sh` **or** open `/expert-system` → **4. Telegram Bot** and save your token there (uses long-polling, so it works inside Codespaces without webhooks).
+3. Send `/start` to your bot to view your `Chat ID` and commands:
+   - `/start`, `/help` — Show chat ID & command list
+   - `/status` — Show engine, rule, and fact counts
+   - `/facts`, `/setfact <Key> <Value> [CF]`, `/resetfacts` — Inspect/update Working Memory
+   - `/rules`, `/addrule <Name> | <Key Op Val => OutKey=OutVal> | <CF> | [Rec]` — Inspect/create rules
+   - `/forward [threshold]` — Run Forward Chaining with MYCIN CF
+   - `/backward <GoalKey> [ExpectedValue]` — Prove a goal with Backward Chaining
+   - `/report` — Generate daily cafe advisory report
