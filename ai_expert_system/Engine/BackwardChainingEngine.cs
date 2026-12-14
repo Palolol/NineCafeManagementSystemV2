@@ -72,7 +72,7 @@ public static class BackwardChainingEngine
                     {
                         if (!memory.ContainsKey(premise.FactKey))
                         {
-                            ResolveGoal(premise.FactKey, expectedValue: null);
+                            ResolveGoal(premise.FactKey, targetVal: null);
                         }
                     }
 
